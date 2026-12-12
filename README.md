@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp"><img src="docs/cover-light.webp" alt="A photo of a wall cabinet with its edges extended until they meet at the vanishing points" width="100%"></picture>
+
 # Single-View 3D Reconstruction & Camera Calibration
 
 A MATLAB computer vision project implementing a complete geometric reconstruction pipeline from a single uncalibrated image.
