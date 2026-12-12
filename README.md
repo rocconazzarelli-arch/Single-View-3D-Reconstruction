@@ -1,65 +1,60 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp"><img src="docs/cover-light.webp" alt="A photo of a wall cabinet with its edges extended until they meet at the vanishing points" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp"><img src="docs/cover-light.webp" alt="A photo of a wall cabinet: its edges are extended to the vanishing points, then the cabinet becomes a 3D box and the camera that took the photo appears in front of it" width="100%"></picture>
 
-# Single-View 3D Reconstruction & Camera Calibration
+# Single-View 3D Reconstruction
 
-A MATLAB computer vision project implementing a complete geometric reconstruction pipeline from a single uncalibrated image.
+One photo of a wall cabinet, taken with an unknown camera. From the straight edges alone, this project recovers the
+camera, the shape of the cabinet and the point the photo was taken from.
 
-The system extracts geometric features, estimates vanishing points, performs affine and metric rectification, recovers camera intrinsic parameters and camera pose, and reconstructs the scene geometry in 3D.
+| | |
+|---|---|
+| Focal length | 728 px |
+| Principal point | (806, 603) px, in a photo of 1600 × 1200 |
+| Cabinet | 1.00 m long (this sets the scale), **0.40 m** high, **0.34 m** deep |
+| Camera | 0.18 m along the cabinet, **0.53 m** in front of it, 0.11 m below its lower edge |
+| Check | projected back on the photo, the model falls within **3 px** of every marked corner |
 
-## Pipeline
+## How one photo is enough
 
-- Manual extraction of lines, points, a semi-curve, and an ellipse
-- Automatic feature extraction using Canny edge detection, Hough Transform, Harris corner detection, and Minimum Eigenvalue corner detection
-- Vanishing points and vanishing line estimation
-- Affine and metric rectification
-- Camera calibration using the Image of the Absolute Conic (IAC)
-- Frontal facade reconstruction
-- Camera localization
-- Recovery of world coordinates
-- Final 3D reconstruction
+| 1. Mark the edges | 2. Find where parallel lines meet |
+|---|---|
+| ![Lines and points marked on the photo](results/Exctracted_Features_Image.png) | ![The three vanishing points and the vanishing line](results/VanPoints%20and%20VanLine%20Image.png) |
+| Lines along the three directions of the cabinet, plus a curve and an ellipse. Edges and corners are also detected automatically with Canny, Hough and Harris. | Parallel edges converge in the image. The three vanishing points belong to directions at right angles to each other, and this is the key to everything else. |
 
-## Results
+| 3. Calibrate and straighten | 4. Rebuild in 3D |
+|---|---|
+| ![The front of the cabinet seen straight on](results/Reconstruction_Of_Frontal_Facade.png) | ![The cabinet in 3D, with the curve and the camera](results/Bird%20View%203D%20Reconstruction.png) |
+| The right angles give the *image of the absolute conic*, and from it the focal length and the principal point. The front can then be seen without perspective. | With the camera known, every plane is measured, the camera is placed in the scene, and the curve on the shelf is rebuilt point by point. |
 
-### Affine Rectification
-![Affine Rectification](results/affine_rectification.png)
+## Run it
 
-### Camera Localization
-![Camera Localization](results/camera_localization_base_selection.png)
+The original pipeline is in MATLAB. From the repository folder:
 
-### 3D Reconstruction
-![3D Reconstruction](results/3d_reconstruction_bird_view.png)
-
-## Repository Structure
-
-```text
-single-view-3d-reconstruction/
-├── src/
-│   ├── main.m
-│   ├── ManualExtraction.m
-│   ├── AutomaticExtraction.m
-│   ├── AtoG.m
-│   ├── conic_param_geo2alg.m
-│   └── get_IAC.m
-├── results/
-│   ├── affine_rectification.png
-│   ├── camera_localization_base_selection.png
-│   └── 3d_reconstruction_bird_view.png
-├── report/
-│   └── IACV_HOMEWORK_REPORT.pdf
-├── README.md
-└── .gitignore
+```matlab
+addpath('src', 'src/Feature Points', 'results')
+main
 ```
 
-## Technologies & Concepts
+It first opens the photo to mark the points by hand. The points used for these results are saved in
+`src/Feature Points`.
 
-MATLAB · Computer Vision · Projective Geometry · Homographies · Camera Calibration · 3D Reconstruction · Canny Edge Detection · Hough Transform · Harris Corner Detection · SVD · Image of the Absolute Conic
+The calibration and the reconstruction can also be repeated in Python, with NumPy only. This prints the table above:
 
-## Full Report
+```bash
+pip install numpy
+python python/reconstruct.py
+```
 
-The complete mathematical derivation, methodology and results are available in [`report/IACV_HOMEWORK_REPORT.pdf`](report/IACV_HOMEWORK_REPORT.pdf).
+| Path | Contents |
+|---|---|
+| `src/main.m` | The whole pipeline |
+| `src/ManualExtraction.m`, `src/AutomaticExtraction.m` | Marked and detected features |
+| `src/get_IAC.m`, `src/AtoG.m`, `src/conic_param_geo2alg.m` | Calibration and conics |
+| `python/reconstruct.py` | Calibration, pose and 3D model in NumPy |
+| `results/` | Images of every step |
+| [`report/`](report/IACV_HOMEWORK_REPORT.pdf) | The full derivation, with the mathematics |
+
+Built for the *Image Analysis and Computer Vision* course at Politecnico di Milano.
 
 ## Author
 
-**Rocco Nazzarelli**  
-M.Sc. Computer Science and Engineering – Artificial Intelligence  
-Politecnico di Milano
+Rocco Nazzarelli, MSc student in Computer Science and Engineering (Artificial Intelligence) at Politecnico di Milano.
